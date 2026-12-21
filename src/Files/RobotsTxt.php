@@ -24,6 +24,8 @@ use ParticleAcademy\XFiles\Support\Line;
  * Leak guarantee: {@see self::protect()} appends a Disallow to EVERY group
  * (current and future) and refuses to ever emit an Allow that re-opens a
  * protected path, in any spelling ("/admin", "/admin*", "/admin/", "/*admin").
+ * Crawlers that no group names are covered too: without a "*" group, one that
+ * holds only the protected paths is written last.
  * A narrower Allow such as "/admin/public" is your own decision and is written.
  * So an admin path registered via protect() can never be Allowed for one bot
  * by accident — the motivating robots.txt leak bug becomes structurally
@@ -118,12 +120,7 @@ final class RobotsTxt implements WellKnownFile
             $agents = ['*'];
         }
 
-        $rules = [];
-        foreach ($this->protected as $protectedPath) {
-            $rules[] = ['type' => 'disallow', 'path' => $protectedPath];
-        }
-
-        $this->groups[] = ['agents' => $agents, 'rules' => $rules];
+        $this->groups[] = ['agents' => $agents, 'rules' => $this->protectedRules()];
         $this->cursor = array_key_last($this->groups);
 
         return $this;
@@ -238,13 +235,13 @@ final class RobotsTxt implements WellKnownFile
     {
         $lines = [];
 
-        if ($this->groups === []) {
+        if ($this->writtenGroups() === []) {
             // A useful, safe default: allow everyone everything.
             $lines[] = 'User-agent: *';
             $lines[] = 'Disallow:';
         }
 
-        foreach ($this->groups as $index => $group) {
+        foreach ($this->writtenGroups() as $index => $group) {
             if ($index > 0) {
                 $lines[] = '';
             }
@@ -291,7 +288,7 @@ final class RobotsTxt implements WellKnownFile
     {
         $issues = [];
 
-        if ($this->groups === []) {
+        if ($this->writtenGroups() === []) {
             $issues[] = 'robots.txt has no user-agent groups';
         }
 
@@ -311,6 +308,29 @@ final class RobotsTxt implements WellKnownFile
         }
 
         return $issues;
+    }
+
+    /**
+     * The declared groups, plus a "*" group for the protected paths when no group
+     * names every crawler. A crawler no group names would otherwise be free to
+     * fetch them. The added group holds nothing else, so nothing else changes.
+     *
+     * @return list<array{agents: list<string>, rules: list<array{type: 'allow'|'disallow', path: string}>, crawlDelay?: int}>
+     */
+    private function writtenGroups(): array
+    {
+        $everyone = static fn (string $agent): bool => Pattern::effective($agent) === '*';
+        if ($this->protected === [] || array_any($this->groups, static fn (array $group): bool => array_any($group['agents'], $everyone))) {
+            return $this->groups;
+        }
+
+        return [...$this->groups, ['agents' => ['*'], 'rules' => $this->protectedRules()]];
+    }
+
+    /** @return list<array{type: 'disallow', path: string}> */
+    private function protectedRules(): array
+    {
+        return array_map(static fn (string $path): array => ['type' => 'disallow', 'path' => $path], $this->protected);
     }
 
     private function ensureGroup(): int

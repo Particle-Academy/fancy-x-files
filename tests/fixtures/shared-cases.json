@@ -1093,5 +1093,287 @@
    ],
    "open": []
   }
+ ],
+ "default_group": [
+  {
+   "id": "no-groups",
+   "config": {
+    "protect": [
+     "/admin",
+     "/internal"
+    ]
+   },
+   "render": "User-agent: *\nDisallow: /admin\nDisallow: /internal\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "*",
+     false
+    ],
+    [
+     "/internal/x",
+     "AnyBot",
+     false
+    ],
+    [
+     "/",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "no-groups-with-host-and-sitemap",
+   "config": {
+    "protect": [
+     "/admin"
+    ],
+    "host": "example.com",
+    "sitemaps": [
+     "https://example.com/s.xml"
+    ]
+   },
+   "render": "User-agent: *\nDisallow: /admin\n\nHost: example.com\n\nSitemap: https://example.com/s.xml\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "*",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "no-group-for-everyone",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "GPTBot",
+      "allow": [
+       "/"
+      ],
+      "disallow": [
+       "/drafts"
+      ]
+     }
+    ],
+    "protect": [
+     "/admin"
+    ]
+   },
+   "render": "User-agent: GPTBot\nDisallow: /admin\nDisallow: /drafts\nAllow: /\n\nUser-agent: *\nDisallow: /admin\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "OtherBot",
+     false
+    ],
+    [
+     "/drafts",
+     "OtherBot",
+     true
+    ],
+    [
+     "/",
+     "OtherBot",
+     true
+    ],
+    [
+     "/admin",
+     "GPTBot",
+     false
+    ],
+    [
+     "/drafts",
+     "GPTBot",
+     false
+    ],
+    [
+     "/",
+     "GPTBot",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "two-groups-none-for-everyone",
+   "config": {
+    "groups": [
+     {
+      "userAgent": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "userAgent": "c",
+      "crawlDelay": 5
+     }
+    ],
+    "protect": [
+     "/x"
+    ],
+    "host": "example.com"
+   },
+   "render": "User-agent: a\nUser-agent: b\nDisallow: /x\n\nUser-agent: c\nDisallow: /x\nCrawl-delay: 5\n\nUser-agent: *\nDisallow: /x\n\nHost: example.com\n",
+   "issues": [],
+   "asks": [
+    [
+     "/x",
+     "a",
+     false
+    ],
+    [
+     "/x",
+     "c",
+     false
+    ],
+    [
+     "/x",
+     "z",
+     false
+    ],
+    [
+     "/y",
+     "z",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "everyone-is-one-of-several-agents",
+   "config": {
+    "groups": [
+     {
+      "userAgent": [
+       "GPTBot",
+       "*"
+      ],
+      "disallow": [
+       "/drafts"
+      ]
+     }
+    ],
+    "protect": [
+     "/admin"
+    ]
+   },
+   "render": "User-agent: GPTBot\nUser-agent: *\nDisallow: /admin\nDisallow: /drafts\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "OtherBot",
+     false
+    ],
+    [
+     "/drafts",
+     "OtherBot",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "everyone-with-spaces-or-a-comment",
+   "config": {
+    "groups": [
+     {
+      "userAgent": " * # all"
+     }
+    ],
+    "protect": [
+     "/admin"
+    ]
+   },
+   "render": "User-agent:  * # all\nDisallow: /admin\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "OtherBot",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "a-star-inside-a-name-is-not-everyone",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*bot*"
+     }
+    ],
+    "protect": [
+     "/admin"
+    ]
+   },
+   "render": "User-agent: *bot*\nDisallow: /admin\n\nUser-agent: *\nDisallow: /admin\n",
+   "issues": [],
+   "asks": [
+    [
+     "/admin",
+     "OtherBot",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "nothing-protected-no-groups",
+   "config": {},
+   "render": "User-agent: *\nDisallow:\n",
+   "issues": [
+    "robots.txt has no user-agent groups"
+   ],
+   "asks": [
+    [
+     "/admin",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "an-empty-protected-path-protects-nothing",
+   "config": {
+    "protect": [
+     ""
+    ]
+   },
+   "render": "User-agent: *\nDisallow:\n",
+   "issues": [
+    "robots.txt has no user-agent groups"
+   ],
+   "asks": [
+    [
+     "/admin",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "nothing-protected-adds-no-group",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "GPTBot",
+      "disallow": [
+       "/drafts"
+      ]
+     }
+    ]
+   },
+   "render": "User-agent: GPTBot\nDisallow: /drafts\n",
+   "issues": [],
+   "asks": [
+    [
+     "/drafts",
+     "OtherBot",
+     true
+    ]
+   ]
+  }
  ]
 }

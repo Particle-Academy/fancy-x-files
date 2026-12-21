@@ -37,6 +37,14 @@ upgrading.
   `Allow: /admin/public` is still written, because that is a decision you made.
   **What to do:** nothing, unless you relied on one of those wider rules. Then use
   `disallow('/admin')` instead of `protect('/admin')`.
+- **BREAKING: `protect()` now also covers crawlers that no group names.** Without
+  a `User-agent: *` group, any such crawler could fetch a protected path, and
+  `protect()` with no group at all protected nothing. When no group names `*`, one
+  that holds only the protected paths is now written last. Nothing else is blocked
+  or opened, and `validate()` no longer reports a missing group when `protect()`
+  wrote one.
+  **What to do:** upgrade if you call `protect()` without a `*` group. If you
+  compare the generated file with a saved copy, update the copy.
 
 ### Fixed
 

@@ -82,10 +82,10 @@ final class Pattern
     }
 
     /**
-     * The pattern a crawler reads from a rule line: no comment, no outer spaces,
+     * The value a crawler reads from a rule line: no comment, no outer spaces,
      * and no needless percent-encoding ("%61" is "a").
      */
-    private static function effective(string $pattern): string
+    public static function effective(string $pattern): string
     {
         $pattern = trim(explode('#', Line::single($pattern), 2)[0]);
 

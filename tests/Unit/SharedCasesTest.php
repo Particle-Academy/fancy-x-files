@@ -14,7 +14,7 @@ use ParticleAcademy\XFiles\Robots\RobotsPolicy;
  * tests/fixtures/shared-cases.json is the same file in the PHP, Node and Python
  * packages. Change all three copies together, and this hash in each suite.
  */
-const SHARED_CASES_SHA256 = '61d9bc1caebebc0c25dde1a5dc39137e102e49856aeefac6f20beb804611df74';
+const SHARED_CASES_SHA256 = '8659d6e161cf55c87348245e91510d0d0277fde5b974125a1724b774b737faf3';
 
 function sharedCasesText(): string
 {
@@ -92,6 +92,16 @@ it('drops every Allow that re-opens a protected path, whichever call came first'
         }
     }
 })->with(fn (): array => sharedCases('protect'));
+
+it('protects a path from crawlers that no group names', function (array $case): void {
+    $robots = RobotsTxt::fromArray($case['config']);
+
+    expect($robots->render())->toBe($case['render'])
+        ->and($robots->validate())->toBe($case['issues']);
+    foreach ($case['asks'] as [$path, $agent, $allowed]) {
+        expect($robots->policy()->allowed($path, $agent))->toBe($allowed, json_encode([$path, $agent]));
+    }
+})->with(fn (): array => sharedCases('default_group'));
 
 it('evaluates a numeric User-agent group instead of throwing', function (): void {
     $policy = RobotsPolicy::parse("User-agent: 123\nDisallow: /\n");
