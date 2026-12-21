@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace ParticleAcademy\XFiles\Files;
 
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
+use ParticleAcademy\XFiles\Robots\Pattern;
 use ParticleAcademy\XFiles\Robots\RobotsPolicy;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Fluent, JSON-friendly builder for robots.txt.
@@ -20,7 +22,9 @@ use ParticleAcademy\XFiles\Robots\RobotsPolicy;
  * Allow can override a shorter Disallow.
  *
  * Leak guarantee: {@see self::protect()} appends a Disallow to EVERY group
- * (current and future) and refuses to ever emit an Allow for a protected path.
+ * (current and future) and refuses to ever emit an Allow that re-opens a
+ * protected path, in any spelling ("/admin", "/admin*", "/admin/", "/*admin").
+ * A narrower Allow such as "/admin/public" is your own decision and is written.
  * So an admin path registered via protect() can never be Allowed for one bot
  * by accident — the motivating robots.txt leak bug becomes structurally
  * impossible.
@@ -145,7 +149,7 @@ final class RobotsTxt implements WellKnownFile
     {
         $group = $this->ensureGroup();
         foreach ($paths as $path) {
-            // A protected path can never be Allowed — silently dropped so a
+            // A protected path can never be re-opened — silently dropped so a
             // copy-pasted allow list can't reopen /admin for one bot.
             if ($this->isProtected($path)) {
                 continue;
@@ -180,7 +184,7 @@ final class RobotsTxt implements WellKnownFile
 
     /**
      * Protect one or more paths: add a Disallow to EVERY group — those already
-     * defined and any added later — and bar them from ever being Allowed.
+     * defined and any added later — and bar any Allow that would re-open them.
      * This is how an admin path is kept out of every bot's Allow list.
      */
     public function protect(string ...$paths): self
@@ -192,10 +196,10 @@ final class RobotsTxt implements WellKnownFile
             $this->protected[] = $path;
 
             foreach ($this->groups as $i => $group) {
-                // Drop any existing Allow for this path…
+                // Drop any existing Allow that re-opens this path…
                 $this->groups[$i]['rules'] = array_values(array_filter(
                     $group['rules'],
-                    fn (array $rule): bool => ! ($rule['type'] === 'allow' && $rule['path'] === $path),
+                    fn (array $rule): bool => ! ($rule['type'] === 'allow' && Pattern::reopens($rule['path'], $path)),
                 ));
                 // …and ensure a Disallow exists.
                 $hasDisallow = false;
@@ -268,7 +272,7 @@ final class RobotsTxt implements WellKnownFile
             }
         }
 
-        return implode("\n", $lines)."\n";
+        return implode("\n", array_map(Line::single(...), $lines))."\n";
     }
 
     /**
@@ -320,6 +324,6 @@ final class RobotsTxt implements WellKnownFile
 
     private function isProtected(string $path): bool
     {
-        return in_array($path, $this->protected, true);
+        return array_any($this->protected, static fn (string $protected): bool => Pattern::reopens($path, $protected));
     }
 }

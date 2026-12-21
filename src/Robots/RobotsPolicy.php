@@ -20,8 +20,8 @@ namespace ParticleAcademy\XFiles\Robots;
 final class RobotsPolicy
 {
     /**
-     * @param  array<string, list<array{type: 'allow'|'disallow', pattern: string}>>  $groups
-     *                                                                                         Lowercased user-agent token => ordered rules.
+     * @param  array<array-key, list<array{type: 'allow'|'disallow', pattern: string}>>  $groups
+     *                                                                                            Lowercased user-agent token => ordered rules.
      */
     private function __construct(private readonly array $groups) {}
 
@@ -97,7 +97,7 @@ final class RobotsPolicy
                 continue;
             }
 
-            if (! $this->matches($pattern, $path)) {
+            if (! Pattern::matches($pattern, $path)) {
                 continue;
             }
 
@@ -137,7 +137,8 @@ final class RobotsPolicy
         // robots.txt UA matching is by substring/prefix of the product token.
         $bestToken = null;
         $bestLen = -1;
-        foreach ($this->groups as $token => $rules) {
+        foreach (array_keys($this->groups) as $token) {
+            $token = (string) $token; // PHP turns the key "123" into an int
             if ($token === '*') {
                 continue;
             }
@@ -161,23 +162,5 @@ final class RobotsPolicy
     private function specificity(string $pattern): int
     {
         return strlen($pattern);
-    }
-
-    /**
-     * Glob-style match: "*" = any chars, "$" (trailing) = end anchor.
-     * A pattern is a prefix match unless anchored with "$".
-     */
-    private function matches(string $pattern, string $path): bool
-    {
-        $anchored = str_ends_with($pattern, '$');
-        $core = $anchored ? substr($pattern, 0, -1) : $pattern;
-
-        // Build a regex from the pattern, treating "*" as ".*".
-        $parts = explode('*', $core);
-        $regex = implode('.*', array_map('preg_quote', $parts, array_fill(0, count($parts), '#')));
-
-        $regex = '#^'.$regex.($anchored ? '$' : '').'#';
-
-        return preg_match($regex, $path) === 1;
     }
 }

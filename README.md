@@ -100,15 +100,26 @@ The motivating bug: a hand-rolled `robots.txt` listed permissive per-AI-bot
 
 - It adds a `Disallow:` for each protected path to **every** group — those
   already defined **and** any group added later.
-- It **drops** any existing `Allow:` for a protected path and **refuses** to add
-  new ones (`->allow('/admin')` after `->protect('/admin')` is a silent no-op).
+- It **drops** any `Allow:` that re-opens a protected path and **refuses** to add
+  new ones, in any spelling: `/admin`, `/admin*`, `/admin/`, `/admin$`, `/*admin`.
+  (`->allow('/admin')` after `->protect('/admin')` is a silent no-op.)
 - `validate()` flags any protected path that somehow surfaced as an `Allow`.
+
+A **narrower** `Allow`, such as `/admin/public`, is your own decision: it is
+written, and because the longest rule wins, crawlers may fetch it.
 
 So even a copy-pasted "allow everything" block for `GPTBot` can't reopen
 `/admin`. The robots **precedence rule** (longest match wins; `Allow` beats
 `Disallow` at equal length) means a blanket `Allow: /` would otherwise override
 a shorter `Disallow` — `protect()` adds an equally-or-more specific `Disallow`
 to neutralize that, and the evaluator agrees.
+
+## Values stay on one line
+
+A line break inside a value becomes a space, so text from a user or a CMS cannot
+add a directive of its own to robots.txt, security.txt, llms.txt, humans.txt or
+ai.txt. Two fields are multi-line on purpose: the llms.txt `details` and the
+ai.txt `intro`. Do not put untrusted text in those.
 
 ## Scraper side: honor a target's robots.txt
 

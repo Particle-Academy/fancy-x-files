@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ParticleAcademy\XFiles\Files;
 
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Builder for an agents / AI manifest — the llms.txt-adjacent file that tells
@@ -13,7 +14,8 @@ use ParticleAcademy\XFiles\Contracts\WellKnownFile;
  * is configurable so a host can also expose it at /.well-known/agents.md.
  *
  * Modeled as a thin markdown doc: a title, a free-form intro, and labeled lines
- * (Capability / Contact / Policy / …).
+ * (Capability / Contact / Policy / …). Only the intro may span lines; a line break
+ * in any other value becomes a space.
  */
 final class AgentsTxt implements WellKnownFile
 {
@@ -132,7 +134,7 @@ final class AgentsTxt implements WellKnownFile
     public function render(): string
     {
         $out = [];
-        $out[] = '# '.$this->title;
+        $out[] = Line::single('# '.$this->title);
 
         if ($this->intro !== null && $this->intro !== '') {
             $out[] = '';
@@ -142,7 +144,7 @@ final class AgentsTxt implements WellKnownFile
         if ($this->lines !== []) {
             $out[] = '';
             foreach ($this->lines as $line) {
-                $out[] = '- '.$line['label'].': '.$line['value'];
+                $out[] = Line::single('- '.$line['label'].': '.$line['value']);
             }
         }
 

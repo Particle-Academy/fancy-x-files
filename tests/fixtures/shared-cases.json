@@ -1,0 +1,1097 @@
+{
+ "about": "Shared by particle-academy/fancy-x-files (PHP), @particle-academy/fancy-x-files (Node) and fancy-x-files (Python). The copies are identical: change all three together, and the SHA-256 each suite asserts.",
+ "matching": [
+  {
+   "id": "prefix",
+   "robots": "User-agent: *\nDisallow: /a\n",
+   "asks": [
+    [
+     "/a",
+     "*",
+     false
+    ],
+    [
+     "/a/b",
+     "*",
+     false
+    ],
+    [
+     "/ab",
+     "*",
+     false
+    ],
+    [
+     "/b",
+     "*",
+     true
+    ],
+    [
+     "a",
+     "*",
+     true
+    ],
+    [
+     "",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "star-in-the-middle",
+   "robots": "User-agent: *\nDisallow: /x*y\n",
+   "asks": [
+    [
+     "/xy",
+     "*",
+     false
+    ],
+    [
+     "/x--y--",
+     "*",
+     false
+    ],
+    [
+     "/x",
+     "*",
+     true
+    ],
+    [
+     "/yx",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "star-and-end",
+   "robots": "User-agent: *\nDisallow: /*.pdf$\n",
+   "asks": [
+    [
+     "/a.pdf",
+     "*",
+     false
+    ],
+    [
+     "/a.pdf.pdf",
+     "*",
+     false
+    ],
+    [
+     "/.pdf",
+     "*",
+     false
+    ],
+    [
+     "/a.pdf?v=2",
+     "*",
+     true
+    ],
+    [
+     "/a.pdfx",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "parts-do-not-overlap",
+   "robots": "User-agent: *\nDisallow: /ab*ba$\n",
+   "asks": [
+    [
+     "/abba",
+     "*",
+     false
+    ],
+    [
+     "/ab-ba",
+     "*",
+     false
+    ],
+    [
+     "/aba",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "last-part-is-the-last-one",
+   "robots": "User-agent: *\nDisallow: /*a*b$\n",
+   "asks": [
+    [
+     "/a-b-b",
+     "*",
+     false
+    ],
+    [
+     "/ab",
+     "*",
+     false
+    ],
+    [
+     "/a-b-c",
+     "*",
+     true
+    ],
+    [
+     "/b-a",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "many-stars",
+   "robots": "User-agent: *\nDisallow: /**a***b\n",
+   "asks": [
+    [
+     "/ab",
+     "*",
+     false
+    ],
+    [
+     "/xaxb",
+     "*",
+     false
+    ],
+    [
+     "/ba",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "star-at-the-end",
+   "robots": "User-agent: *\nDisallow: /a*\n",
+   "asks": [
+    [
+     "/a",
+     "*",
+     false
+    ],
+    [
+     "/abc",
+     "*",
+     false
+    ],
+    [
+     "/",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "end-only",
+   "robots": "User-agent: *\nDisallow: $\n",
+   "asks": [
+    [
+     "",
+     "*",
+     false
+    ],
+    [
+     "/",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "dollar-inside-is-literal",
+   "robots": "User-agent: *\nDisallow: /a$b\nDisallow: /c$$\n",
+   "asks": [
+    [
+     "/a$b",
+     "*",
+     false
+    ],
+    [
+     "/a",
+     "*",
+     true
+    ],
+    [
+     "/c$",
+     "*",
+     false
+    ],
+    [
+     "/c",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "regex-characters-are-literal",
+   "robots": "User-agent: *\nDisallow: /a.c\nDisallow: /[x]\nDisallow: /(b)+?{1}^|\\d\n",
+   "asks": [
+    [
+     "/a.c",
+     "*",
+     false
+    ],
+    [
+     "/abc",
+     "*",
+     true
+    ],
+    [
+     "/[x]",
+     "*",
+     false
+    ],
+    [
+     "/x",
+     "*",
+     true
+    ],
+    [
+     "/(b)+?{1}^|\\d",
+     "*",
+     false
+    ],
+    [
+     "/5",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "star-stops-at-a-line-feed",
+   "robots": "User-agent: *\nDisallow: /*secret\nDisallow: /a$\n",
+   "asks": [
+    [
+     "/\nsecret",
+     "*",
+     true
+    ],
+    [
+     "/x\rsecret",
+     "*",
+     false
+    ],
+    [
+     "/x\u2028secret",
+     "*",
+     false
+    ],
+    [
+     "/a\n",
+     "*",
+     false
+    ],
+    [
+     "/a\n\n",
+     "*",
+     true
+    ],
+    [
+     "/a\r",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "longest-rule-in-bytes",
+   "robots": "User-agent: *\nDisallow: /éé\nAllow: /é**\n",
+   "asks": [
+    [
+     "/éé",
+     "*",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "longest-rule-in-bytes-2",
+   "robots": "User-agent: *\nDisallow: /日*\nAllow: /*ab\n",
+   "asks": [
+    [
+     "/日ab",
+     "*",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "longest-rule-in-bytes-3",
+   "robots": "User-agent: *\nDisallow: /😀*\nAllow: /*abc\n",
+   "asks": [
+    [
+     "/😀abc",
+     "*",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "longest-agent-in-bytes",
+   "robots": "User-agent: é\nDisallow: /e\nUser-agent: a\nDisallow: /a\nUser-agent: 日\nDisallow: /j\nUser-agent: ab\nDisallow: /b\n",
+   "asks": [
+    [
+     "/j",
+     "ab日é",
+     false
+    ],
+    [
+     "/b",
+     "ab日é",
+     true
+    ],
+    [
+     "/e",
+     "aé",
+     false
+    ],
+    [
+     "/a",
+     "aé",
+     true
+    ]
+   ]
+  },
+  {
+   "id": "numeric-agents",
+   "robots": "User-agent: 123\nDisallow: /n\nUser-agent: 0\nDisallow: /z\nUser-agent: *\nDisallow: /private\n",
+   "asks": [
+    [
+     "/n",
+     "123",
+     false
+    ],
+    [
+     "/n",
+     "bot/123",
+     false
+    ],
+    [
+     "/n",
+     "bot",
+     true
+    ],
+    [
+     "/private",
+     "bot",
+     false
+    ],
+    [
+     "/private",
+     "bot/123",
+     true
+    ],
+    [
+     "/z",
+     "0",
+     false
+    ],
+    [
+     "/z",
+     "v0",
+     false
+    ]
+   ]
+  },
+  {
+   "id": "comment-with-other-line-breaks",
+   "robots": "User-agent: *\nDisallow: /a # x\u2028y\nDisallow: /b#x\u2029\n",
+   "asks": [
+    [
+     "/a",
+     "*",
+     false
+    ],
+    [
+     "/b",
+     "*",
+     false
+    ]
+   ]
+  }
+ ],
+ "hostile": [
+  {
+   "id": "stars-then-no-end",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*a",
+     40
+    ],
+    [
+     "b",
+     1
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "a",
+     20000
+    ],
+    [
+     "c",
+     1
+    ]
+   ],
+   "matches": false
+  },
+  {
+   "id": "stars-then-end",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*a",
+     40
+    ],
+    [
+     "$",
+     1
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "a",
+     20000
+    ]
+   ],
+   "matches": true
+  },
+  {
+   "id": "stars-then-missed-end",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*a",
+     40
+    ],
+    [
+     "$",
+     1
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "a",
+     20000
+    ],
+    [
+     "c",
+     1
+    ]
+   ],
+   "matches": false
+  },
+  {
+   "id": "two-letter-parts",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*ab",
+     200
+    ],
+    [
+     "*c",
+     1
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "ab",
+     20000
+    ]
+   ],
+   "matches": false
+  },
+  {
+   "id": "near-miss-parts",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*aaaaaaaab",
+     20
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "a",
+     50000
+    ]
+   ],
+   "matches": false
+  },
+  {
+   "id": "bare-stars",
+   "pattern": [
+    [
+     "/",
+     1
+    ],
+    [
+     "*",
+     5000
+    ],
+    [
+     "x",
+     1
+    ]
+   ],
+   "path": [
+    [
+     "/",
+     1
+    ],
+    [
+     "y",
+     50000
+    ]
+   ],
+   "matches": false
+  }
+ ],
+ "injection": [
+  {
+   "id": "robots-user-agent",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": [
+       "*",
+       "a\r\nUser-agent: evil\nAllow: /admin"
+      ],
+      "disallow": [
+       "/admin"
+      ]
+     }
+    ]
+   },
+   "render": "User-agent: *\nUser-agent: a User-agent: evil Allow: /admin\nDisallow: /admin\n"
+  },
+  {
+   "id": "robots-paths",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*",
+      "disallow": [
+       "/x\nAllow: /admin"
+      ],
+      "allow": [
+       "/y\rDisallow: /"
+      ]
+     }
+    ]
+   },
+   "render": "User-agent: *\nDisallow: /x Allow: /admin\nAllow: /y Disallow: /\n"
+  },
+  {
+   "id": "robots-host-and-sitemap",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*"
+     }
+    ],
+    "host": "example.com\nUser-agent: evil\nAllow: /admin",
+    "sitemaps": [
+     "https://example.com/s.xml\n\nUser-agent: evil\nAllow: /admin"
+    ]
+   },
+   "render": "User-agent: *\n\nHost: example.com User-agent: evil Allow: /admin\n\nSitemap: https://example.com/s.xml User-agent: evil Allow: /admin\n"
+  },
+  {
+   "id": "robots-protect",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*"
+     }
+    ],
+    "protect": [
+     "/admin\nAllow: /"
+    ]
+   },
+   "render": "User-agent: *\nDisallow: /admin Allow: /\n"
+  },
+  {
+   "id": "every-line-break",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*"
+     }
+    ],
+    "host": "a\nb\rc\r\nd\u000be\ff\u0085g\u2028h\u2029i\n\r\u2028j"
+   },
+   "render": "User-agent: *\n\nHost: a b c d e f g h i j\n"
+  },
+  {
+   "id": "spaces-and-tabs-are-kept",
+   "class": "RobotsTxt",
+   "config": {
+    "groups": [
+     {
+      "userAgent": "*"
+     }
+    ],
+    "host": "a  b\tc \n d\n"
+   },
+   "render": "User-agent: *\n\nHost: a  b\tc   d \n"
+  },
+  {
+   "id": "security",
+   "class": "SecurityTxt",
+   "config": {
+    "contact": [
+     "mailto:a@example.com\nContact: mailto:evil@example.com"
+    ],
+    "expires": "2099-01-01T00:00:00+00:00",
+    "encryption": "https://example.com/k\nX: 1",
+    "acknowledgments": "https://example.com/t\r\nX: 2",
+    "preferredLanguages": [
+     "en\nX: 3",
+     "fr"
+    ],
+    "canonical": "https://example.com/c\u2028X: 4",
+    "policy": "https://example.com/p\u0085X: 5",
+    "hiring": "https://example.com/h\rX: 6"
+   },
+   "render": "Contact: mailto:a@example.com Contact: mailto:evil@example.com\nExpires: 2099-01-01T00:00:00+00:00\nEncryption: https://example.com/k X: 1\nAcknowledgments: https://example.com/t X: 2\nPreferred-Languages: en X: 3, fr\nCanonical: https://example.com/c X: 4\nPolicy: https://example.com/p X: 5\nHiring: https://example.com/h X: 6\n"
+  },
+  {
+   "id": "llms",
+   "class": "LlmsTxt",
+   "config": {
+    "title": "T\n## A",
+    "summary": "one\ntwo\n\n# three",
+    "details": "First line\nSecond line\n\n- a list\r\n- stays",
+    "sections": [
+     {
+      "name": "Docs\n# B",
+      "links": [
+       {
+        "title": "t\n1",
+        "url": "https://example.com/\n2",
+        "notes": "n\n- [x](https://example.com/evil)"
+       }
+      ]
+     }
+    ]
+   },
+   "render": "# T ## A\n\n> one two # three\n\nFirst line\nSecond line\n\n- a list\r\n- stays\n\n## Docs # B\n\n- [t 1](https://example.com/ 2): n - [x](https://example.com/evil)\n"
+  },
+  {
+   "id": "humans",
+   "class": "HumansTxt",
+   "config": {
+    "sections": [
+     {
+      "name": "TEAM\nx",
+      "entries": [
+       {
+        "label": "Dev\ny",
+        "value": "Ada\r\n/* THANKS */"
+       }
+      ]
+     }
+    ]
+   },
+   "render": "/* TEAM x */\nDev y: Ada /* THANKS */\n"
+  },
+  {
+   "id": "agents",
+   "class": "AgentsTxt",
+   "config": {
+    "title": "T\n# B",
+    "intro": "One\n\nTwo",
+    "capabilities": [
+     "read\n- Capability: write"
+    ],
+    "contact": [
+     "mailto:a@example.com\nx"
+    ],
+    "policy": "https://example.com/p\nx",
+    "lines": [
+     {
+      "label": "L\n1",
+      "value": "v\n2"
+     }
+    ]
+   },
+   "render": "# T # B\n\nOne\n\nTwo\n\n- Capability: read - Capability: write\n- Contact: mailto:a@example.com x\n- Policy: https://example.com/p x\n- L 1: v 2\n"
+  },
+  {
+   "id": "sitemap-is-escaped-and-unchanged",
+   "class": "Sitemap",
+   "config": {
+    "urls": [
+     {
+      "loc": "https://example.com/\n</loc>"
+     }
+    ]
+   },
+   "render": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/\n&lt;/loc&gt;</loc>\n  </url>\n</urlset>\n"
+  }
+ ],
+ "protect": [
+  {
+   "id": "same-path",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin",
+    "/"
+   ],
+   "kept": [
+    "/"
+   ],
+   "blocked": [
+    "/admin",
+    "/admin/x"
+   ],
+   "open": [
+    "/",
+    "/x"
+   ]
+  },
+  {
+   "id": "stars-after",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin*",
+    "/admin**",
+    "/admin*$",
+    "/admin/*",
+    "/admin/**"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin",
+    "/admin/",
+    "/admin/x"
+   ],
+   "open": []
+  },
+  {
+   "id": "end-anchor",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin$",
+    "/admin/$"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin",
+    "/admin/"
+   ],
+   "open": []
+  },
+  {
+   "id": "whole-directory",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin/",
+    "/admin?"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin/",
+    "/admin/x",
+    "/admin?x=1"
+   ],
+   "open": []
+  },
+  {
+   "id": "stars-before-and-inside",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "*/admin",
+    "/*admin",
+    "/adm*n",
+    "/a*dmin*",
+    "/*a*d*m*i*n*"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin",
+    "/admin/x"
+   ],
+   "open": []
+  },
+  {
+   "id": "comment-and-spaces",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin#",
+    "/admin # note",
+    " /admin",
+    "/admin\t",
+    "/admin\n"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin",
+    "/admin/x"
+   ],
+   "open": []
+  },
+  {
+   "id": "percent-encoded-letters",
+   "protect": [
+    "/admin",
+    "/%7Euser"
+   ],
+   "allow": [
+    "/%61dmin",
+    "/adm%69n*",
+    "/~user"
+   ],
+   "kept": [],
+   "blocked": [
+    "/admin",
+    "/%7Euser"
+   ],
+   "open": []
+  },
+  {
+   "id": "shorter-allow-loses-and-stays",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/",
+    "/a*",
+    "/adm",
+    "/adm*"
+   ],
+   "kept": [
+    "/",
+    "/a*",
+    "/adm",
+    "/adm*"
+   ],
+   "blocked": [
+    "/admin",
+    "/admin/x"
+   ],
+   "open": [
+    "/a",
+    "/x"
+   ]
+  },
+  {
+   "id": "narrower-allow-is-the-authors",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/admin/public",
+    "/admin/login$",
+    "/administrators",
+    "/*.css$"
+   ],
+   "kept": [
+    "/admin/public",
+    "/admin/login$",
+    "/administrators",
+    "/*.css$"
+   ],
+   "blocked": [
+    "/admin",
+    "/admin/",
+    "/admin/x"
+   ],
+   "open": [
+    "/admin/public",
+    "/admin/login"
+   ]
+  },
+  {
+   "id": "other-paths-stay",
+   "protect": [
+    "/admin"
+   ],
+   "allow": [
+    "/public/*",
+    "/ADMIN",
+    "/x/admin",
+    "/*login"
+   ],
+   "kept": [
+    "/public/*",
+    "/ADMIN",
+    "/x/admin",
+    "/*login"
+   ],
+   "blocked": [
+    "/admin"
+   ],
+   "open": [
+    "/public/a"
+   ]
+  },
+  {
+   "id": "protect-a-directory",
+   "protect": [
+    "/admin/"
+   ],
+   "allow": [
+    "/admin/",
+    "/admin/*",
+    "/admin",
+    "/admin*",
+    "/admin/x"
+   ],
+   "kept": [
+    "/admin",
+    "/admin/x"
+   ],
+   "blocked": [
+    "/admin/",
+    "/admin/y"
+   ],
+   "open": [
+    "/admin",
+    "/admin/x"
+   ]
+  },
+  {
+   "id": "protect-the-end",
+   "protect": [
+    "/admin$"
+   ],
+   "allow": [
+    "/admin$",
+    "/admin*",
+    "/*admin$",
+    "/admin/"
+   ],
+   "kept": [
+    "/admin/"
+   ],
+   "blocked": [
+    "/admin"
+   ],
+   "open": [
+    "/admin/"
+   ]
+  },
+  {
+   "id": "protect-a-wildcard",
+   "protect": [
+    "/*.pdf$"
+   ],
+   "allow": [
+    "/*.pdf$",
+    "/*.pdf*",
+    "/**.pdf$",
+    "/*.pdf",
+    "/docs/*.pdf$"
+   ],
+   "kept": [
+    "/*.pdf",
+    "/docs/*.pdf$"
+   ],
+   "blocked": [
+    "/a.pdf"
+   ],
+   "open": [
+    "/docs/a.pdf"
+   ]
+  },
+  {
+   "id": "protect-everything",
+   "protect": [
+    "/"
+   ],
+   "allow": [
+    "/",
+    "/*",
+    "/public"
+   ],
+   "kept": [
+    "/public"
+   ],
+   "blocked": [
+    "/",
+    "/x"
+   ],
+   "open": [
+    "/public"
+   ]
+  },
+  {
+   "id": "bytes-decide-the-length",
+   "protect": [
+    "/éé"
+   ],
+   "allow": [
+    "/é*",
+    "/é**",
+    "/éé*"
+   ],
+   "kept": [
+    "/é*"
+   ],
+   "blocked": [
+    "/éé"
+   ],
+   "open": []
+  }
+ ]
+}

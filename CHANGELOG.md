@@ -15,6 +15,39 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Security
+
+- **A crafted robots.txt could make `RobotsPolicy` answer "allowed" for a path it
+  disallows.** Rules are now matched without a regular expression, and no rule can
+  make matching give up. Every other answer is unchanged.
+  **What to do:** upgrade if you evaluate robots.txt files from other sites.
+- **A value can no longer add lines of its own to a generated file.** In
+  robots.txt, security.txt, llms.txt, humans.txt and ai.txt, each run of line
+  breaks inside a single-line value is now written as one space. Before, a value
+  from a user or a CMS could add its own `Allow:`, `Policy:` or link line. The
+  llms.txt `details` and the ai.txt `intro` stay multi-line, and sitemap.xml was
+  already escaped.
+  **What to do:** upgrade if any value comes from outside your code. If you put
+  line breaks in a value on purpose, move that text into `details` or `intro`.
+- **BREAKING: `protect()` now drops every `Allow` that re-opens the path**, not
+  only the exact same text. After `protect('/admin')`, `Allow: /admin*`,
+  `/admin/`, `/admin$` and `/*admin` are dropped too. A narrower rule such as
+  `Allow: /admin/public` is still written, because that is a decision you made.
+  **What to do:** nothing, unless you relied on one of those wider rules. Then use
+  `disallow('/admin')` instead of `protect('/admin')`.
+
+### Fixed
+
+- A robots.txt with a numeric `User-agent` (`User-agent: 123`) threw a `TypeError`
+  for every other crawler. It is now read like any other group.
+
+### Changed
+
+- Tests: `tests/fixtures/shared-cases.json` holds the matching, line-break and
+  `protect()` cases that the PHP, Node and Python packages all run. Nothing to do.
+
 ## [0.3.0] - 2026-11-19
 
 ### Changed

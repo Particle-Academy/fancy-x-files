@@ -46,10 +46,14 @@ find it with `search-backend-packages` (stack `php`), then
 
 - **Use `protect('/admin', ...)` for every private path**, not a plain
   `disallow`. It adds a `Disallow:` to every group, including ones added later,
-  and refuses any `Allow:` for that path. A bare per-bot `Allow: /` block would
+  and refuses any `Allow:` that re-opens that path (`/admin`, `/admin*`,
+  `/admin/`, `/*admin`). A narrower `/admin/public` is written. A bare per-bot `Allow: /` block would
   otherwise reopen it.
 - **`->allow('/admin')` after `->protect('/admin')` is a silent no-op**, by
   design.
+- **A line break in a value becomes a space**, so a value cannot add a line. Only
+  `LlmsTxt::details()` and `AgentsTxt::intro()` keep theirs: never pass untrusted
+  text there.
 - `SecurityTxt` needs at least one `contact` and a FUTURE `expires`, or it
   fails validation.
 - `Sitemap` URLs each need a `<loc>`; `LlmsTxt` / `AgentsTxt` need a title;

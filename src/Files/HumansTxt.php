@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ParticleAcademy\XFiles\Files;
 
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Builder for /humans.txt — simple sections (TEAM, THANKS, SITE) of
@@ -94,7 +95,7 @@ final class HumansTxt implements WellKnownFile
             }
         }
 
-        return implode("\n", $out)."\n";
+        return implode("\n", array_map(Line::single(...), $out))."\n";
     }
 
     /**

@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace ParticleAcademy\XFiles\Files;
 
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Builder for /llms.txt (the llms.txt markdown convention):
  * an H1 title, an optional summary blockquote, free-form details, then
- * sections of curated links.
+ * sections of curated links. Only the details may span lines; a line break in any
+ * other value becomes a space.
  */
 final class LlmsTxt implements WellKnownFile
 {
@@ -107,11 +109,11 @@ final class LlmsTxt implements WellKnownFile
     public function render(): string
     {
         $out = [];
-        $out[] = '# '.$this->title;
+        $out[] = Line::single('# '.$this->title);
 
         if ($this->summary !== null && $this->summary !== '') {
             $out[] = '';
-            $out[] = '> '.$this->summary;
+            $out[] = Line::single('> '.$this->summary);
         }
 
         if ($this->details !== null && $this->details !== '') {
@@ -121,14 +123,14 @@ final class LlmsTxt implements WellKnownFile
 
         foreach ($this->sections as $section) {
             $out[] = '';
-            $out[] = '## '.$section['name'];
+            $out[] = Line::single('## '.$section['name']);
             $out[] = '';
             foreach ($section['links'] as $link) {
                 $line = sprintf('- [%s](%s)', $link['title'], $link['url']);
                 if (isset($link['notes']) && $link['notes'] !== '') {
                     $line .= ': '.$link['notes'];
                 }
-                $out[] = $line;
+                $out[] = Line::single($line);
             }
         }
 
