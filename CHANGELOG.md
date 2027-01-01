@@ -21,7 +21,7 @@ upgrading.
 
 - Security patch for the supported kit 0.4 line: robots rule blocks are stored
   once instead of being copied for each agent name. This prevents a small input
-  from multiplying parsing memory. Access decisions and public APIs are unchanged.
+  from multiplying parsing memory. Ordinary access decisions and public APIs are unchanged.
   **Consumer action:** upgrade within this line if your app reads robots text
   from other sites. Single-line builder values also stay on one line, and robots
   matching no longer relies on regular-expression backtracking. Numeric agent
