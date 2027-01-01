@@ -15,6 +15,17 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.1.2] - 2027-01-01
+
+### Security
+
+- Security patch for the supported kit 0.4 line: robots rule blocks are stored
+  once instead of being copied for each agent name. This prevents a small input
+  from multiplying parsing memory. Access decisions and public APIs are unchanged.
+  **Consumer action:** upgrade within this line if your app reads robots text
+  from other sites. No configuration change is needed.
+
+
 ## 0.1.1 — 2026-06-17
 
 ### Fixed
