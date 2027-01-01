@@ -1,0 +1,56 @@
+{
+  "text": "User-agent: ExampleA\nUser-agent: ExampleB\nUser-agent: ExampleB\nDisallow: /private\nAllow: /private/public\nUser-agent: ExampleA\nDisallow: /extra\nUser-agent: *\nDisallow: /fallback\n",
+  "storedRules": 4,
+  "cases": [
+    [
+      "ExampleA",
+      "/private",
+      false
+    ],
+    [
+      "ExampleB",
+      "/private",
+      false
+    ],
+    [
+      "ExampleA",
+      "/private/public",
+      true
+    ],
+    [
+      "ExampleB",
+      "/private/public",
+      true
+    ],
+    [
+      "ExampleA",
+      "/extra",
+      false
+    ],
+    [
+      "ExampleB",
+      "/extra",
+      true
+    ],
+    [
+      "Other",
+      "/fallback",
+      false
+    ],
+    [
+      "ExampleA",
+      "/fallback",
+      true
+    ],
+    [
+      "ExampleB",
+      "/fallback",
+      true
+    ],
+    [
+      "prefix-ExampleA/1",
+      "/extra",
+      false
+    ]
+  ]
+}

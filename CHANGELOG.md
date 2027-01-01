@@ -15,6 +15,14 @@ upgrading.
 
 ## [Unreleased]
 
+### Security
+
+- Parsing an untrusted robots file could consume far more memory and time
+  than its size suggested. Shared rules are now held once, with unchanged
+  access decisions. **Consumer action:** upgrade if you read robots files
+  supplied by others.
+
+
 ## [0.4.0] - 2026-12-21
 
 ### Security
