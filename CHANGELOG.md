@@ -15,6 +15,8 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.4.1] - 2027-01-01
+
 ### Security
 
 - Parsing an untrusted robots file could consume far more memory and time
