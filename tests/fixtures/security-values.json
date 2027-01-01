@@ -1,0 +1,189 @@
+[
+  {
+    "id": "robots-user-agent",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": [
+            "*",
+            "a\r\nUser-agent: evil\nAllow: /admin"
+          ],
+          "disallow": [
+            "/admin"
+          ]
+        }
+      ]
+    },
+    "render": "User-agent: *\nUser-agent: a User-agent: evil Allow: /admin\nDisallow: /admin\n"
+  },
+  {
+    "id": "robots-paths",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": "*",
+          "disallow": [
+            "/x\nAllow: /admin"
+          ],
+          "allow": [
+            "/y\rDisallow: /"
+          ]
+        }
+      ]
+    },
+    "render": "User-agent: *\nDisallow: /x Allow: /admin\nAllow: /y Disallow: /\n"
+  },
+  {
+    "id": "robots-host-and-sitemap",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": "*"
+        }
+      ],
+      "host": "example.com\nUser-agent: evil\nAllow: /admin",
+      "sitemaps": [
+        "https://example.com/s.xml\n\nUser-agent: evil\nAllow: /admin"
+      ]
+    },
+    "render": "User-agent: *\n\nHost: example.com User-agent: evil Allow: /admin\n\nSitemap: https://example.com/s.xml User-agent: evil Allow: /admin\n"
+  },
+  {
+    "id": "robots-protect",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": "*"
+        }
+      ],
+      "protect": [
+        "/admin\nAllow: /"
+      ]
+    },
+    "render": "User-agent: *\nDisallow: /admin Allow: /\n"
+  },
+  {
+    "id": "every-line-break",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": "*"
+        }
+      ],
+      "host": "a\nb\rc\r\nd\u000be\ffg h i\n\r j"
+    },
+    "render": "User-agent: *\n\nHost: a b c d e f g h i j\n"
+  },
+  {
+    "id": "spaces-and-tabs-are-kept",
+    "class": "RobotsTxt",
+    "config": {
+      "groups": [
+        {
+          "userAgent": "*"
+        }
+      ],
+      "host": "a  b\tc \n d\n"
+    },
+    "render": "User-agent: *\n\nHost: a  b\tc   d \n"
+  },
+  {
+    "id": "security",
+    "class": "SecurityTxt",
+    "config": {
+      "contact": [
+        "mailto:a@example.com\nContact: mailto:evil@example.com"
+      ],
+      "expires": "2099-01-01T00:00:00+00:00",
+      "encryption": "https://example.com/k\nX: 1",
+      "acknowledgments": "https://example.com/t\r\nX: 2",
+      "preferredLanguages": [
+        "en\nX: 3",
+        "fr"
+      ],
+      "canonical": "https://example.com/c X: 4",
+      "policy": "https://example.com/pX: 5",
+      "hiring": "https://example.com/h\rX: 6"
+    },
+    "render": "Contact: mailto:a@example.com Contact: mailto:evil@example.com\nExpires: 2099-01-01T00:00:00+00:00\nEncryption: https://example.com/k X: 1\nAcknowledgments: https://example.com/t X: 2\nPreferred-Languages: en X: 3, fr\nCanonical: https://example.com/c X: 4\nPolicy: https://example.com/p X: 5\nHiring: https://example.com/h X: 6\n"
+  },
+  {
+    "id": "llms",
+    "class": "LlmsTxt",
+    "config": {
+      "title": "T\n## A",
+      "summary": "one\ntwo\n\n# three",
+      "details": "First line\nSecond line\n\n- a list\r\n- stays",
+      "sections": [
+        {
+          "name": "Docs\n# B",
+          "links": [
+            {
+              "title": "t\n1",
+              "url": "https://example.com/\n2",
+              "notes": "n\n- [x](https://example.com/evil)"
+            }
+          ]
+        }
+      ]
+    },
+    "render": "# T ## A\n\n> one two # three\n\nFirst line\nSecond line\n\n- a list\r\n- stays\n\n## Docs # B\n\n- [t 1](https://example.com/ 2): n - [x](https://example.com/evil)\n"
+  },
+  {
+    "id": "humans",
+    "class": "HumansTxt",
+    "config": {
+      "sections": [
+        {
+          "name": "TEAM\nx",
+          "entries": [
+            {
+              "label": "Dev\ny",
+              "value": "Ada\r\n/* THANKS */"
+            }
+          ]
+        }
+      ]
+    },
+    "render": "/* TEAM x */\nDev y: Ada /* THANKS */\n"
+  },
+  {
+    "id": "agents",
+    "class": "AgentsTxt",
+    "config": {
+      "title": "T\n# B",
+      "intro": "One\n\nTwo",
+      "capabilities": [
+        "read\n- Capability: write"
+      ],
+      "contact": [
+        "mailto:a@example.com\nx"
+      ],
+      "policy": "https://example.com/p\nx",
+      "lines": [
+        {
+          "label": "L\n1",
+          "value": "v\n2"
+        }
+      ]
+    },
+    "render": "# T # B\n\nOne\n\nTwo\n\n- Capability: read - Capability: write\n- Contact: mailto:a@example.com x\n- Policy: https://example.com/p x\n- L 1: v 2\n"
+  },
+  {
+    "id": "sitemap-is-escaped-and-unchanged",
+    "class": "Sitemap",
+    "config": {
+      "urls": [
+        {
+          "loc": "https://example.com/\n</loc>"
+        }
+      ]
+    },
+    "render": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url>\n    <loc>https://example.com/\n&lt;/loc&gt;</loc>\n  </url>\n</urlset>\n"
+  }
+]

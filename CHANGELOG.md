@@ -23,7 +23,14 @@ upgrading.
   once instead of being copied for each agent name. This prevents a small input
   from multiplying parsing memory. Access decisions and public APIs are unchanged.
   **Consumer action:** upgrade within this line if your app reads robots text
-  from other sites. No configuration change is needed.
+  from other sites. Single-line builder values also stay on one line, and robots
+  matching no longer relies on regular-expression backtracking. Numeric agent
+  names remain usable. No configuration change is needed.
+- `protect()` keeps this older line's existing exact-rule behavior; this patch
+  does not include the current line's broader wildcard and canonical-path rules.
+  Earlier claims of an absolute guarantee were too broad. **Consumer action:**
+  use server authorization to protect private resources; robots rules are crawler
+  guidance, not access control.
 
 
 ## 0.1.1 — 2026-06-17

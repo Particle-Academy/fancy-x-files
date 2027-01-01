@@ -7,6 +7,7 @@ namespace ParticleAcademy\XFiles\Files;
 use DateTimeImmutable;
 use DateTimeInterface;
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Builder for /.well-known/security.txt (RFC 9116).
@@ -181,7 +182,7 @@ final class SecurityTxt implements WellKnownFile
             $lines[] = 'Hiring: '.$this->hiring;
         }
 
-        return implode("\n", $lines)."\n";
+        return implode("\n", array_map(Line::single(...), $lines))."\n";
     }
 
     /**

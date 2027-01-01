@@ -10,9 +10,8 @@ code or config, serve them consistently, and validate them in CI.
 - **A default-open robots evaluator** (`RobotsPolicy`) so your scraper can
   *honor* a target site's robots.txt with correct precedence — the same honest
   implementation everywhere.
-- **A leak-proof `robots.txt` builder.** `protect('/admin')` makes it
-  *structurally impossible* to accidentally `Allow:` a protected path for one
-  bot. (See the guarantee below — it's the bug this package was born from.)
+- **An exact-rule robots builder.** `protect('/admin')` adds the corresponding
+  Disallow and removes identical Allow values. See the maintenance-line scope below.
 
 ## Install
 
@@ -36,7 +35,7 @@ $registry->add(
     RobotsTxt::make()
         ->userAgent('*')->disallow('/')->allowAll()
         ->userAgent('GPTBot')->allow('/')        // be generous to the AI bot…
-        ->protect('/admin', '/internal')         // …but /admin can NEVER leak
+        ->protect('/admin', '/internal')         // add exact Disallow rules for both paths
         ->sitemap('https://example.com/sitemap.xml')
 );
 
@@ -82,24 +81,13 @@ each protected path, and `/admin` never appears as an `Allow`.
 Other builders: `HumansTxt`, `Sitemap` (valid `<urlset>` XML), `AgentsTxt`
 (served at `/ai.txt`, or `->at('/.well-known/agents.md')`).
 
-## The `/admin` can't leak — guaranteed
+## Protected rules on the maintenance line
 
-The motivating bug: a hand-rolled `robots.txt` listed permissive per-AI-bot
-`Allow:` blocks and `/admin` slipped into one of them, exposing it to a crawler.
-
-`RobotsTxt::protect(...$paths)` makes that impossible:
-
-- It adds a `Disallow:` for each protected path to **every** group — those
-  already defined **and** any group added later.
-- It **drops** any existing `Allow:` for a protected path and **refuses** to add
-  new ones (`->allow('/admin')` after `->protect('/admin')` is a silent no-op).
-- `validate()` flags any protected path that somehow surfaced as an `Allow`.
-
-So even a copy-pasted "allow everything" block for `GPTBot` can't reopen
-`/admin`. The robots **precedence rule** (longest match wins; `Allow` beats
-`Disallow` at equal length) means a blanket `Allow: /` would otherwise override
-a shorter `Disallow` — `protect()` adds an equally-or-more specific `Disallow`
-to neutralize that, and the evaluator agrees.
+`protect()` keeps this line's existing exact-rule behavior: it adds a Disallow
+for each protected value to explicit groups and removes identical Allow values.
+It does not carry the current line's broader wildcard and canonical-path rules.
+The earlier absolute guarantee was too broad. Check your full ruleset and use
+server authorization for private resources; robots.txt is guidance for crawlers.
 
 ## Scraper side: honor a target's robots.txt
 

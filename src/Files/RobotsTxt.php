@@ -6,6 +6,7 @@ namespace ParticleAcademy\XFiles\Files;
 
 use ParticleAcademy\XFiles\Contracts\WellKnownFile;
 use ParticleAcademy\XFiles\Robots\RobotsPolicy;
+use ParticleAcademy\XFiles\Support\Line;
 
 /**
  * Fluent, JSON-friendly builder for robots.txt.
@@ -268,7 +269,7 @@ final class RobotsTxt implements WellKnownFile
             }
         }
 
-        return implode("\n", $lines)."\n";
+        return implode("\n", array_map(Line::single(...), $lines))."\n";
     }
 
     /**
